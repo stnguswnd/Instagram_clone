@@ -1,0 +1,136 @@
+.feed-page {
+  background-color: #fafafa;
+  min-height: 100vh;
+}
+
+.feed-container {
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 90px 20px 20px;
+}
+
+.create-post-section {
+  margin-bottom: 24px;
+}
+
+.create-post-card {
+  background: white;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.create-post-card h2 {
+  display: none;
+}
+
+.create-post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-post-form textarea {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  resize: none;
+  background-color: transparent;
+  min-height: 60px;
+}
+
+.create-post-form textarea:focus {
+  outline: none;
+  background-color: transparent;
+}
+
+.create-post-form textarea::placeholder {
+  color: #8e8e8e;
+}
+
+.create-post-form input {
+  padding: 8px 12px;
+  border: none;
+  border-top: 1px solid #efefef;
+  border-radius: 0;
+  font-size: 14px;
+  background-color: transparent;
+}
+
+.create-post-form input:focus {
+  outline: none;
+  background-color: transparent;
+}
+
+.create-post-form input::placeholder {
+  color: #8e8e8e;
+}
+
+.create-post-form button {
+  padding: 8px 16px;
+  background-color: #0095f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: background-color 0.2s;
+}
+
+.create-post-form button:hover {
+  background-color: #1877f2;
+}
+
+.create-post-form button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.posts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loading,
+.error-message,
+.no-posts {
+  text-align: center;
+  padding: 60px 40px;
+  background: white;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  color: #8e8e8e;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #ed4956;
+  background-color: white;
+  border-color: #ed4956;
+}
+
+@media (max-width: 768px) {
+  .feed-container {
+    max-width: 100%;
+    padding: 70px 0 20px;
+  }
+
+  .create-post-section {
+    margin-bottom: 0;
+  }
+
+  .create-post-card {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .posts-section {
+    gap: 0;
+  }
+}

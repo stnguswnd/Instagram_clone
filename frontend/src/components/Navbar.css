@@ -1,0 +1,122 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-bottom: 1px solid #dbdbdb;
+  z-index: 100;
+  height: 60px;
+}
+
+.navbar-container {
+  max-width: 935px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-brand {
+  cursor: pointer;
+}
+
+.navbar-brand h1 {
+  font-family: 'Lobster Two', cursive, 'Arial', sans-serif;
+  font-size: 29px;
+  font-weight: 400;
+  color: #262626;
+  margin: 0;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+
+.nav-link {
+  background: none;
+  border: none;
+  color: #262626;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-link:hover {
+  background-color: #fafafa;
+  transform: scale(1.05);
+}
+
+.nav-link svg {
+  width: 24px;
+  height: 24px;
+  stroke: #262626;
+}
+
+.nav-link.active svg {
+  stroke: #262626;
+  stroke-width: 2.5;
+}
+
+.nav-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fafafa;
+  border: 1px solid #dbdbdb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.nav-avatar.active {
+  border: 2px solid #262626;
+}
+
+.logout-btn svg {
+  stroke: #ed4956;
+}
+
+.logout-btn:hover {
+  background-color: #fee;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    height: 50px;
+  }
+
+  .navbar-brand h1 {
+    font-size: 24px;
+  }
+
+  .navbar-links {
+    gap: 16px;
+  }
+
+  .nav-link {
+    padding: 6px;
+  }
+
+  .nav-link svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+}

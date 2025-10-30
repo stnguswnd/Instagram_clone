@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p backend frontend)",
+      "Bash(dir /B /S)",
+      "Bash(docker-compose up -d)",
+      "Bash(mysql:*)",
+      "Bash(redis-server:*)",
+      "Bash(findstr:*)",
+      "Bash(tar:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(dir C:elasticsearch)",
+      "Bash(del elasticsearch-8.11.3-windows-x86_64.zip)",
+      "Bash(dir \"C:\\elasticsearch\" /B)",
+      "Bash(./elasticsearch.bat)",
+      "Bash(dir C:Project /B)",
+      "Bash(npm install:*)",
+      "Bash(./gradlew bootRun)",
+      "Bash(npm run dev:*)",
+      "Bash(gradle --version:*)",
+      "Bash(curl:*)",
+      "Bash(redis-cli ping:*)",
+      "Bash(netstat:*)",
+      "Bash(jps:*)",
+      "Bash(tasklist:*)",
+      "Bash(./gradlew build:*)",
+      "Bash(taskkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

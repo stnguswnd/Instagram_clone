@@ -1,0 +1,159 @@
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.no-comments {
+  text-align: center;
+  color: #8e8e8e;
+  font-size: 14px;
+  padding: 20px 0;
+}
+
+.comment-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.comment-item.reply-item {
+  border-left: 2px solid #efefef;
+  padding-left: 10px;
+}
+
+.comment-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  flex-shrink: 0;
+}
+
+.comment-content {
+  flex: 1;
+}
+
+.comment-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.comment-username {
+  font-weight: 600;
+  color: #262626;
+  font-size: 14px;
+}
+
+.comment-time {
+  color: #8e8e8e;
+  font-size: 12px;
+}
+
+.delete-comment-btn {
+  background: none;
+  border: none;
+  color: #ed4956;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-left: auto;
+}
+
+.delete-comment-btn:hover {
+  color: #c13584;
+}
+
+.comment-text {
+  color: #262626;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0 0 8px 0;
+}
+
+.reply-btn {
+  background: none;
+  border: none;
+  color: #8e8e8e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.reply-btn:hover {
+  color: #262626;
+}
+
+.reply-form {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reply-form input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+}
+
+.reply-form input:focus {
+  border-color: #0095f6;
+}
+
+.reply-form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.reply-form-actions button {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.reply-form-actions button[type="submit"] {
+  background: #0095f6;
+  color: white;
+}
+
+.reply-form-actions button[type="submit"]:disabled {
+  background: #b2dffc;
+  cursor: not-allowed;
+}
+
+.reply-form-actions button[type="submit"]:hover:not(:disabled) {
+  background: #1877f2;
+}
+
+.reply-form-actions button[type="button"] {
+  background: #efefef;
+  color: #262626;
+}
+
+.reply-form-actions button[type="button"]:hover {
+  background: #dbdbdb;
+}
+
+.replies-list {
+  margin-top: 12px;
+}

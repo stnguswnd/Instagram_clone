@@ -12,24 +12,28 @@ Instachat은 Instagram 스타일의 SNS 기능과 실시간 채팅 기능을 통
 
 | 항목 | 기술 |
 |------|------|
-| **Frontend** | React 18, Redux Toolkit, React Router v6, Axios |
+| **Frontend** | React 18, Redux Toolkit, React Router v6, Axios, Vite |
 | **Backend** | Spring Boot 3.x, Spring Security, JPA (Hibernate) |
-| **Database** | MySQL 8.x |
-| **Authentication** | JWT (Access + Refresh Token) |
+| **Database** | MySQL 8.x (로컬 설치) |
+| **Cache & Messaging** | Redis (로컬 설치, Pub/Sub) |
+| **Search** | Elasticsearch 8.x (로컬 설치) |
+| **Authentication** | JWT (Access Token) |
 | **Real-time Chat** | Redis Pub/Sub + WebSocket (STOMP) |
-| **Search** | Elasticsearch (채팅 내 검색) |
 | **API Docs** | Swagger (OpenAPI 3) |
-| **Infra** | Docker, Gradle |
+| **Build Tool** | Gradle, npm |
 
 ---
 
 ## 🎯 주요 기능
 
-### 1. 소셜 미디어 기능
-- ✅ 게시글 작성/삭제 (텍스트 + 이미지/비디오)
+### 1. 소셜 미디어 기능 (Instagram 스타일 UI)
+- ✅ 게시글 작성/삭제 (텍스트 + 이미지 URL)
 - ✅ 좋아요 및 댓글 기능
-- ✅ 팔로우/팔로워 관리
-- ✅ 사용자 프로필
+- ✅ **대댓글 (Nested Comments)** - 무한 depth 지원
+- ✅ 댓글/대댓글 삭제 (작성자만 가능, 하위 댓글 cascade 삭제)
+- ✅ 팔로우/언팔로우 기능
+- ✅ 사용자 프로필 (팔로워/팔로잉 수 표시)
+- ✅ 프로필 편집 (이름, 프로필 이미지 변경)
 
 ### 2. 실시간 채팅
 - ✅ 1:1 채팅 및 그룹 채팅
@@ -43,12 +47,14 @@ Instachat은 Instagram 스타일의 SNS 기능과 실시간 채팅 기능을 통
 
 ### 3. 검색
 - ✅ Elasticsearch를 활용한 채팅 메시지 검색
+- ✅ MySQL fallback 검색 (Elasticsearch 비활성화 시)
 - ✅ 한글 형태소 분석 (Nori Analyzer)
 
 ### 4. 인증 및 보안
-- ✅ JWT 기반 인증 (Access Token + Refresh Token)
+- ✅ JWT 기반 인증 (Access Token)
 - ✅ BCrypt 암호화
 - ✅ Spring Security 통합
+- ✅ HTTP Authorization Header를 통한 토큰 전송
 
 ---
 
@@ -101,45 +107,73 @@ C:\Project\
 
 - **Java**: 17+
 - **Node.js**: 18+
-- **Docker & Docker Compose**: 최신 버전
+- **MySQL**: 8.x (로컬 설치)
+- **Redis**: 최신 버전 (로컬 설치)
+- **Elasticsearch**: 8.x (로컬 설치, 선택사항)
 
-### 1. Docker Compose로 실행 (권장)
+### 1. 로컬 서비스 설치 및 실행
+
+#### 1.1 MySQL 설치 및 설정
 
 ```bash
-# 프로젝트 디렉토리로 이동
-cd C:\Project
+# MySQL 설치 (Windows)
+# https://dev.mysql.com/downloads/installer/ 에서 다운로드 후 설치
 
-# 모든 서비스 시작 (MySQL, Redis, Elasticsearch, Backend, Frontend)
-docker-compose up -d
+# 데이터베이스 생성
+mysql -u root -p
+CREATE DATABASE instachat;
+USE instachat;
 
-# 로그 확인
-docker-compose logs -f
+# schema.sql 실행 (테이블 생성)
+source C:/Project/backend/src/main/resources/schema.sql;
+
+# data.sql 실행 (초기 데이터)
+# PowerShell에서:
+Get-Content C:\Project\backend\src\main\resources\data.sql | mysql -u root -p1234 instachat
 ```
 
-서비스 접속:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8080
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
-- **MySQL**: localhost:3306
-- **Redis**: localhost:6379
-- **Elasticsearch**: http://localhost:9200
+**MySQL 설정:**
+- 포트: `3306`
+- 비밀번호: `1234`
+- 데이터베이스: `instachat`
 
-### 2. 로컬 개발 환경에서 실행
-
-#### 2.1 데이터베이스 및 서비스 준비
+#### 1.2 Redis 설치 및 실행
 
 ```bash
-# Docker로 MySQL, Redis, Elasticsearch만 실행
-docker-compose up -d mysql redis elasticsearch
+# Redis 설치 (Windows)
+# https://github.com/microsoftarchive/redis/releases 에서 다운로드
+
+# Redis 실행
+redis-server
 ```
 
-#### 2.2 백엔드 실행
+**Redis 설정:**
+- 포트: `6379`
+
+#### 1.3 Elasticsearch 설치 및 실행 (선택사항)
 
 ```bash
-cd backend
+# Elasticsearch 설치 (Windows)
+# https://www.elastic.co/downloads/elasticsearch 에서 다운로드
+
+# Elasticsearch 실행 (백그라운드)
+# PowerShell에서:
+Start-Process -FilePath "C:\elasticsearch\bin\elasticsearch.bat" -WindowStyle Hidden
+```
+
+**Elasticsearch 설정:**
+- 포트: `9200`
+- 인증: `elastic` / `<your-password>`
+
+> **참고**: Elasticsearch를 사용하지 않으려면 `application.yml`에서 `spring.data.elasticsearch.repositories.enabled: false`로 설정하세요. 이 경우 MySQL 검색으로 fallback됩니다.
+
+### 2. 백엔드 실행
+
+```bash
+cd C:\Project\backend
 
 # Windows
-gradlew.bat bootRun
+.\gradlew.bat bootRun
 
 # Linux/Mac
 ./gradlew bootRun
@@ -147,31 +181,42 @@ gradlew.bat bootRun
 
 백엔드가 http://localhost:8080 에서 실행됩니다.
 
-#### 2.3 프론트엔드 실행
+**Swagger UI**: http://localhost:8080/swagger-ui.html
+
+### 3. 프론트엔드 실행
 
 ```bash
-cd frontend
+cd C:\Project\frontend
 
-# 의존성 설치
+# 의존성 설치 (최초 1회)
 npm install
-
-# 환경 변수 설정
-copy .env.example .env
 
 # 개발 서버 시작
 npm run dev
 ```
 
-프론트엔드가 http://localhost:3000 에서 실행됩니다.
+프론트엔드가 http://localhost:3000 (또는 http://localhost:3001) 에서 실행됩니다.
+
+### 4. 서비스 접속
+
+| 서비스 | URL |
+|--------|-----|
+| **Frontend** | http://localhost:3000 |
+| **Backend API** | http://localhost:8080 |
+| **Swagger UI** | http://localhost:8080/swagger-ui.html |
+| **MySQL** | localhost:3306 |
+| **Redis** | localhost:6379 |
+| **Elasticsearch** | https://localhost:9200 |
 
 ---
 
 ## 🔐 테스트 계정
 
-| 항목 | 값 |
-|------|-----|
-| **Email** | test@gmail.com |
-| **Password** | 12345678 |
+| 사용자 | 이메일 | 비밀번호 |
+|--------|--------|----------|
+| **테스트1** | test1@gmail.com | 12345678 |
+| **테스트2** | test2@gmail.com | 12345678 |
+| **테스트3** | test2@email.com | 12345678 |
 
 ---
 
@@ -220,12 +265,21 @@ npm run dev
 
 ### 댓글
 - `GET /api/posts/{postId}/comments` - 댓글 목록
-- `POST /api/posts/{postId}/comments` - 댓글 작성
+- `POST /api/posts/{postId}/comments` - 댓글/대댓글 작성
+  ```json
+  {
+    "content": "댓글 내용",
+    "parentCommentId": null  // 대댓글인 경우 부모 댓글 ID
+  }
+  ```
+- `DELETE /api/posts/{postId}/comments/{commentId}` - 댓글/대댓글 삭제 (cascade)
 
-### 팔로우
-- `POST /api/users/{userId}/follow` - 팔로우 토글
-- `GET /api/users/{userId}/followers` - 팔로워 목록
-- `GET /api/users/{userId}/following` - 팔로잉 목록
+### 사용자
+- `GET /api/users/{userId}` - 사용자 프로필 조회
+- `GET /api/users/{userId}/posts` - 특정 사용자의 게시글 목록
+- `PUT /api/users/{userId}` - 사용자 프로필 수정
+- `POST /api/users/{userId}/follow` - 팔로우/언팔로우 토글
+- `GET /api/users/{userId}/follow-status` - 팔로우 상태 및 카운트 조회
 
 ### 채팅
 - `GET /api/chatrooms` - 채팅방 목록
@@ -262,23 +316,26 @@ http://localhost:8080/swagger-ui.html 에서 전체 API 문서를 확인하고 �
 ./gradlew clean build
 ```
 
-### Docker 명령어
+### 로컬 서비스 관리 (PowerShell)
 
-```bash
-# 모든 서비스 시작
-docker-compose up -d
+```powershell
+# MySQL 시작/중지
+net start MySQL80
+net stop MySQL80
 
-# 특정 서비스만 시작
-docker-compose up -d mysql redis
+# Redis 시작 (백그라운드)
+Start-Process -FilePath "redis-server.exe" -WindowStyle Hidden
 
-# 서비스 중지
-docker-compose down
+# Elasticsearch 시작 (백그라운드)
+Start-Process -FilePath "C:\elasticsearch\bin\elasticsearch.bat" -WindowStyle Hidden
 
-# 로그 확인
-docker-compose logs -f backend
+# 백엔드 포트(8080) 사용 중인 프로세스 종료
+Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue | 
+  Select-Object -ExpandProperty OwningProcess | 
+  ForEach-Object { Stop-Process -Id $_ -Force }
 
-# 컨테이너 재시작
-docker-compose restart backend
+# MySQL 데이터베이스 접속
+mysql -u root -p1234 instachat
 ```
 
 ---
@@ -309,30 +366,34 @@ docker-compose restart backend
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/instachat
+    url: jdbc:mysql://localhost:3306/instachat?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
     username: root
-    password: root
+    password: 1234
 
   data:
     redis:
       host: localhost
       port: 6379
+    
+    elasticsearch:
+      repositories:
+        enabled: false  # true로 변경 시 Elasticsearch 활성화
 
   elasticsearch:
-    uris: http://localhost:9200
+    uris: https://localhost:9200
+    username: elastic
+    password: your-elasticsearch-password
 
 jwt:
-  secret: your-secret-key-here
-  access-token-expiration: 3600000
-  refresh-token-expiration: 604800000
+  secret: your-very-secure-secret-key-at-least-256-bits
+  access-token-expiration: 86400000  # 24시간
 ```
 
-### Frontend (.env)
+### Frontend (Vite 환경변수)
 
-```env
-VITE_API_URL=http://localhost:8080
-VITE_WS_URL=http://localhost:8080/ws
-```
+프론트엔드는 별도 환경변수 설정 없이 `http://localhost:8080` 백엔드 API를 사용합니다.
+
+> **참고**: `vite.config.js`에서 프록시 설정을 통해 CORS 문제를 해결하거나, 백엔드에서 CORS를 허용하고 있습니다.
 
 ---
 
@@ -351,27 +412,83 @@ VITE_WS_URL=http://localhost:8080/ws
 
 ### 1. MySQL 연결 오류
 ```bash
-# MySQL 컨테이너 상태 확인
-docker-compose ps mysql
+# MySQL 서비스 상태 확인
+net start | findstr MySQL
 
-# MySQL 로그 확인
-docker-compose logs mysql
+# MySQL 재시작
+net stop MySQL80
+net start MySQL80
+
+# 데이터베이스 연결 테스트
+mysql -u root -p1234 -e "SHOW DATABASES;"
 ```
+
+**해결책:**
+- MySQL 비밀번호가 `1234`인지 확인
+- `application.yml`의 데이터베이스 설정 확인
+- 방화벽에서 포트 3306 허용
 
 ### 2. Redis 연결 오류
 ```bash
+# Redis 프로세스 확인
+tasklist | findstr redis
+
 # Redis 연결 테스트
-docker exec -it instachat-redis redis-cli ping
+redis-cli ping
+# 응답: PONG
 ```
+
+**해결책:**
+- Redis 서버가 실행 중인지 확인
+- 포트 6379가 사용 가능한지 확인
 
 ### 3. Elasticsearch 연결 오류
 ```bash
-# Elasticsearch 상태 확인
-curl http://localhost:9200/_cluster/health
+# Elasticsearch 상태 확인 (PowerShell)
+curl.exe -k -u elastic:password https://localhost:9200/_cluster/health
 ```
 
-### 4. 포트 충돌
-기본 포트가 사용 중인 경우 `docker-compose.yml`에서 포트를 변경하세요.
+**해결책:**
+- Elasticsearch가 실행 중인지 확인
+- SSL 인증서 오류 시 `-k` 옵션 사용 (자체 서명 인증서 허용)
+- 사용하지 않으려면 `application.yml`에서 `spring.data.elasticsearch.repositories.enabled: false` 설정
+
+### 4. 포트 충돌 (8080)
+```powershell
+# 포트 8080 사용 중인 프로세스 확인
+Get-NetTCPConnection -LocalPort 8080 | Select-Object OwningProcess
+
+# 프로세스 종료
+Get-NetTCPConnection -LocalPort 8080 | 
+  Select-Object -ExpandProperty OwningProcess | 
+  ForEach-Object { Stop-Process -Id $_ -Force }
+```
+
+### 5. 백엔드 빌드 오류
+```bash
+# Gradle 캐시 삭제 후 재빌드
+cd backend
+.\gradlew clean build --refresh-dependencies
+```
+
+### 6. 프론트엔드 오류
+```bash
+# node_modules 삭제 후 재설치
+cd frontend
+Remove-Item -Recurse -Force node_modules
+Remove-Item package-lock.json
+npm install
+
+# 캐시 클리어 후 재시작
+npm run dev -- --force
+```
+
+### 7. 한글 인코딩 오류 (data.sql)
+```powershell
+# PowerShell에서 올바른 인코딩으로 실행
+Get-Content -Encoding UTF8 C:\Project\backend\src\main\resources\data.sql | 
+  mysql -u root -p1234 instachat
+```
 
 ---
 
@@ -385,9 +502,27 @@ curl http://localhost:9200/_cluster/health
 
 ---
 
+## 🌟 주요 특징
+
+### 아키텍처
+- **모놀리식 아키텍처**: 백엔드와 프론트엔드 분리
+- **Redis Pub/Sub**: 실시간 채팅 메시지 브로드캐스팅
+- **Hybrid Search**: Elasticsearch + MySQL fallback
+- **JWT 인증**: Stateless 인증 방식
+
+### 확장 가능성
+현재 구조는 다음과 같은 확장이 가능합니다:
+- **MSA 전환**: 게시물 서비스, 채팅 서비스, 알림 서비스 분리
+- **Kafka 도입**: 이벤트 기반 아키텍처로 전환 (대규모 트래픽 대응)
+- **S3/Cloud Storage**: 실제 이미지 업로드 기능 추가
+- **Docker 배포**: `docker-compose.yml` 활용한 컨테이너 배포
+- **Kubernetes**: 클라우드 환경 오케스트레이션
+
+---
+
 ## 📄 라이선스
 
-이 프로젝트는 교육 목적으로 작성되었습니다.
+이 프로젝트는 교육 및 포트폴리오 목적으로 작성되었습니다.
 
 ---
 
@@ -399,16 +534,28 @@ curl http://localhost:9200/_cluster/health
 
 ---
 
-## 🎉 완성!
+## 🎉 시작하기!
 
 이제 Instachat 프로젝트를 실행하고 탐색해보세요!
 
-```bash
-# 전체 시스템 시작
-docker-compose up -d
+```powershell
+# 1. MySQL, Redis, Elasticsearch 실행 확인
+net start | findstr MySQL
+tasklist | findstr redis
+# (Elasticsearch는 선택사항)
 
-# 브라우저에서 접속
-open http://localhost:3000
+# 2. 백엔드 실행
+cd C:\Project\backend
+.\gradlew.bat bootRun
+
+# 3. 새 터미널에서 프론트엔드 실행
+cd C:\Project\frontend
+npm run dev
+
+# 4. 브라우저에서 접속
+start http://localhost:3000
 ```
+
+**테스트 계정으로 로그인하여 기능을 체험해보세요!** ✨
 
 **Happy Coding! 🚀**

@@ -79,7 +79,6 @@ C:\Project\
 │   │   │       └── data.sql     # 초기 데이터
 │   │   └── test/
 │   ├── build.gradle
-│   ├── Dockerfile
 │   └── gradlew, gradlew.bat
 │
 ├── frontend/                    # React 프론트엔드
@@ -93,10 +92,10 @@ C:\Project\
 │   │   └── main.jsx
 │   ├── package.json
 │   ├── vite.config.js
-│   ├── Dockerfile
-│   └── nginx.conf
+│   └── index.html
 │
-└── docker-compose.yml           # 전체 서비스 오케스트레이션
+├── init_database.sql            # 데이터베이스 초기화 스크립트
+└── README.md                    # 프로젝트 문서
 ```
 
 ---

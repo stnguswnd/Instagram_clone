@@ -67,7 +67,13 @@ public class CommentService {
             throw new IllegalArgumentException("You are not authorized to delete this comment");
         }
 
-        // 대댓글이 있는 경우 모두 삭제됨 (CascadeType.ALL 설정으로 자동 처리)
+        // Post와의 관계를 명시적으로 제거
+        Post post = comment.getPost();
+        if (post != null && post.getComments() != null) {
+            post.getComments().remove(comment);
+        }
+
+        // 대댓글이 있는 경우 모두 삭제됨 (Comment 엔티티의 CascadeType.ALL 설정으로 자동 처리)
         commentRepository.delete(comment);
     }
 

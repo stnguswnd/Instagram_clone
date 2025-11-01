@@ -44,7 +44,7 @@ public class Post {
     @Builder.Default
     private List<Media> mediaList = new ArrayList<>();
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "post", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = false)
     @Builder.Default
     private List<Comment> comments = new ArrayList<>();
 
